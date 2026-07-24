@@ -1,0 +1,5 @@
+Audit Log for mock_raw.csv
+==================================================
+Dropped 5 duplicate rows.
+Dropped duplicate indices: [3, 5, 12, 14, 15]
+Final clean row count: 16

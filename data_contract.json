@@ -1,0 +1,60 @@
+{
+  "features": [
+    {
+      "name": "N",
+      "description": "Ratio of Nitrogen content in soil",
+      "unit": "kg/ha"
+    },
+    {
+      "name": "P",
+      "description": "Ratio of Phosphorous content in soil",
+      "unit": "kg/ha"
+    },
+    {
+      "name": "K",
+      "description": "Ratio of Potassium content in soil",
+      "unit": "kg/ha"
+    },
+    {
+      "name": "temperature",
+      "description": "Temperature in degree Celsius",
+      "unit": "celsius"
+    },
+    {
+      "name": "ph",
+      "description": "pH value of the soil",
+      "unit": "pH"
+    },
+    {
+      "name": "rainfall",
+      "description": "Rainfall in mm",
+      "unit": "mm"
+    }
+  ],
+  "hybrid_filtering_features": [
+    {
+      "name": "soil_type",
+      "description": "Type of the soil",
+      "unit": "categorical"
+    },
+    {
+      "name": "moisture",
+      "description": "Moisture content in the soil",
+      "unit": "percentage"
+    }
+  ],
+  "target": {
+    "name": "label",
+    "description": "Crop recommended to be planted",
+    "unit": "categorical"
+  },
+  "constraints": {
+    "no_imputation": true,
+    "no_silent_unit_conversion": true,
+    "prohibited_mappings": [
+      "Cannot map relative humidity to soil moisture",
+      "Cannot infer soil type from soil color",
+      "Cannot map unspecific precipitation to rainfall"
+    ]
+  }
+}
