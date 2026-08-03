@@ -2,6 +2,7 @@ from fastapi import FastAPI, Request, Form, HTTPException
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from typing import Optional
 import os
 import sys
 import pandas as pd
@@ -43,10 +44,10 @@ class PredictionRequest(BaseModel):
     ph: float = Field(..., description="pH value")
     rainfall: float = Field(..., description="Rainfall in mm")
     area: float = Field(..., description="Planting Area Size in Hectares")
-    season_names: str = Field(..., description="Crop Season")
-    soil_type: str = Field(..., description="Soil Type")
-    state_names: str = Field(..., description="State Name")
-    wind_speed: float = Field(..., description="Wind Speed")
+    season_names: Optional[str] = Field("Kharif", description="Crop Season")
+    soil_type: Optional[str] = Field("Loamy", description="Soil Type")
+    state_names: Optional[str] = Field("Maharashtra", description="State Name")
+    wind_speed: Optional[float] = Field(2.0, description="Wind Speed")
 
 @app.post("/api/predict")
 async def predict_crop(req: PredictionRequest):
