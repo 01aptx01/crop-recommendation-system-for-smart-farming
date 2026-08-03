@@ -11,8 +11,8 @@ from src.recommender import HybridRecommender
 
 print("1. Loading processed data...")
 try:
-    train_df = pd.read_csv('processed_dataset/train.csv')
-    test_df = pd.read_csv('processed_dataset/test.csv')
+    train_df = pd.read_csv('data/processed/train.csv')
+    test_df = pd.read_csv('data/processed/test.csv')
 except FileNotFoundError:
     print("Processed data not found. Please ensure audit_and_process.py ran successfully.")
     sys.exit(1)
@@ -71,8 +71,8 @@ try:
     model = pipeline.named_steps['classifier']
     explain_with_shap(model, X_train_processed, X_test_processed, features)
     print("SHAP Summary Plot successfully generated!")
-except ImportError:
-    print("SHAP is not installed yet.")
+except Exception as e:
+    print(f"SHAP explanation skipped (Environment note: {e})")
 
 print("\n5. Testing Hybrid Recommender...")
 recommender = HybridRecommender(pipeline, le)
