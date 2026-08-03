@@ -4,8 +4,8 @@ import pandas as pd
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-PROCESSED_DIR = ROOT_DIR / "processed_dataset"
-CONTRACT_PATH = ROOT_DIR / "data_contract.json"
+PROCESSED_DIR = ROOT_DIR / "data" / "processed"
+CONTRACT_PATH = ROOT_DIR / "data" / "metadata" / "data_contract.json"
 
 def load_contract():
     with open(CONTRACT_PATH, "r") as f:

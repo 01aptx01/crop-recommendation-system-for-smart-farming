@@ -7,9 +7,9 @@ from pathlib import Path
 
 # Paths
 ROOT_DIR = Path(__file__).resolve().parent.parent
-DATASET_DIR = ROOT_DIR / "dataset"
-PROCESSED_DIR = ROOT_DIR / "processed_dataset"
-CONTRACT_PATH = ROOT_DIR / "data_contract.json"
+DATASET_DIR = ROOT_DIR / "data" / "raw" / "candidate_sources"
+PROCESSED_DIR = ROOT_DIR / "data" / "processed"
+CONTRACT_PATH = ROOT_DIR / "data" / "metadata" / "data_contract.json"
 
 def load_contract():
     with open(CONTRACT_PATH, "r") as f:
@@ -26,16 +26,22 @@ def audit_and_process():
     required_features = [f["name"] for f in contract["features"]]
     target = contract["target"]["name"]
     
-    # 1. Find the raw data file (assume there's a CSV in dataset/)
-    raw_files = list(DATASET_DIR.glob("*.csv"))
-    if not raw_files:
-        print(f"Warning: No CSV files found in {DATASET_DIR}. Please place your raw dataset there.")
-        return
-    
-    # Using the first found CSV for processing
-    raw_file = raw_files[0]
+    # 1. Find the raw data file (prefer benchmark dataset)
+    benchmark_file = DATASET_DIR / "2200r_label_n_p_k_ph_temperature_rainfall_humidity.csv"
+    if benchmark_file.exists():
+        raw_file = benchmark_file
+    else:
+        raw_files = list(DATASET_DIR.glob("*.csv"))
+        if not raw_files:
+            print(f"Warning: No CSV files found in {DATASET_DIR}.")
+            return
+        raw_file = raw_files[0]
+        
     print(f"Loading data from {raw_file}...")
     df = pd.read_csv(raw_file)
+    
+    # Rename lower-case n, p, k if present
+    df.rename(columns={'n': 'N', 'p': 'P', 'k': 'K'}, inplace=True)
     
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     audit_log_path = PROCESSED_DIR / "audit_log.txt"

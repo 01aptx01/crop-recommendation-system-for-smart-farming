@@ -1,111 +1,155 @@
-# Crop Recommendation System for Smart Farming
+<div align="center">
+  <img src="https://img.shields.io/badge/Python-3.10+-blue.svg" alt="Python Version">
+  <img src="https://img.shields.io/badge/FastAPI-0.103.0-009688.svg?logo=fastapi" alt="FastAPI">
+  <img src="https://img.shields.io/badge/scikit--learn-1.3.0-F7931E.svg?logo=scikit-learn" alt="scikit-learn">
+  <img src="https://img.shields.io/badge/MLOps-Ready-success.svg" alt="MLOps">
+  <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License">
+</div>
 
-## Introduction
-The Crop Recommendation System for Smart Farming is an intelligent machine learning application designed to help farmers make data-driven decisions. By analyzing critical environmental and soil metrics, the system recommends the best crops to plant and estimates the potential yield and financial profit, optimizing agricultural output and sustainability.
+<br />
 
-## Features
-- **Crop Classification:** Predicts the top 3 most suitable crops based on soil and weather conditions.
-- **Yield Prediction:** Estimates the expected harvest volume (in tons/kg) based on area size and environment.
-- **Profit Prediction:** Forecasts potential financial returns.
-- **Fast & Scalable API:** Provides a robust REST API using FastAPI for seamless frontend or mobile integration.
-- **Production Ready:** Fully containerized using Docker for easy deployment across diverse cloud environments.
+<div align="center">
+  <h1 align="center">🌾 Smart Farming Crop Recommendation System</h1>
+  <p align="center">
+    <strong>An intelligent, Two-Stage Hybrid Machine Learning pipeline for optimal crop selection and yield estimation.</strong>
+  </p>
+</div>
 
-## Tech Stack
-- **Language:** Python 3.10+
-- **Machine Learning:** scikit-learn, XGBoost, PyTorch/TensorFlow (Optional)
-- **Data Manipulation:** pandas, numpy
-- **API Framework:** FastAPI, Uvicorn
-- **Containerization:** Docker
+---
 
-## Project Structure
+## 📖 Introduction
+The **Crop Recommendation System for Smart Farming** is a state-of-the-art predictive engine designed to empower modern agriculture. By analyzing hyper-local environmental factors (NPK, pH, humidity, rainfall) and leveraging a robust MLOps workflow, the system not only recommends the absolute best crops to plant but also estimates potential yield and profit margins.
+
+## 🚀 Key Features
+*   **Two-Stage Hybrid Architecture:** 
+    *   **Stage 1 (Classification):** Recommends the top 3 most suitable crops based on agronomic inputs (using Random Forest, LightGBM, CatBoost, XGBoost).
+    *   **Stage 2 (Regression):** Predicts potential yield scaling based on massive historical datasets (246k+ rows).
+*   **Data Contracts & Auditing:** Automated pipeline validation using `data_contract.json` to ensure zero data drift before training.
+*   **Explainable AI (XAI):** Built-in SHAP integrations provide human-readable explanations for every ML prediction.
+*   **Production-Ready API:** High-performance RESTful API powered by FastAPI, featuring an interactive web interface.
+
+## 🧠 System Architecture
+
+```mermaid
+graph TD
+    %% Define styles for a modern look
+    classDef default fill:#1E293B,stroke:#334155,stroke-width:2px,color:#E2E8F0;
+    classDef highlight fill:#3B82F6,stroke:#2563EB,stroke-width:2px,color:#FFFFFF,font-weight:bold;
+    classDef data fill:#059669,stroke:#047857,stroke-width:2px,color:#FFFFFF;
+    classDef user fill:#8B5CF6,stroke:#7C3AED,stroke-width:2px,color:#FFFFFF;
+
+    User([👤 User / Sensor Input]):::user
+    
+    subgraph Pipeline [Data Engineering & MLOps Pipeline]
+        Raw[(Raw Datasets)]:::data
+        Contract{Data Contract Validator}
+        Cleaned[(Cleaned & Audited Data)]:::data
+        
+        Raw --> Contract
+        Contract -->|Pass| Cleaned
+        Contract -->|Fail| Alert[Pipeline Alert]
+    end
+
+    subgraph Stage1 [Stage 1: Crop Classifier]
+        Ensemble[Ensemble Model<br/>RF / XGBoost / LightGBM]
+        Top3[Top 3 Crop Recommendations]
+        Cleaned --> Ensemble
+        Ensemble --> Top3
+    end
+
+    subgraph Stage2 [Stage 2: Yield Regressor]
+        BigData[(246k Historical Yield Data)]:::data
+        Regressor[Yield Prediction Model]
+        BigData --> Regressor
+    end
+
+    subgraph API [FastAPI Service Layer]
+        Router[REST API Router]
+        SHAP[SHAP Explainer]
+    end
+
+    User --> Router
+    Router --> Ensemble
+    Router --> Regressor
+    Top3 --> Router
+    Regressor --> Router
+    Ensemble -.-> SHAP
+    SHAP -.-> Router
+    
+    Router --> Output([Dashboard / JSON Response]):::highlight
+```
+
+## 🛠️ Tech Stack
+*   **Core:** Python 3.10+
+*   **Machine Learning:** `scikit-learn`, `XGBoost`, `LightGBM`, `CatBoost`, `SHAP`
+*   **Data Engineering:** `pandas`, `numpy`, `ydata-profiling`
+*   **Web / API:** `FastAPI`, `Uvicorn`, `Jinja2`
+
+## 📂 Project Structure
+
 ```text
 .
-├── api/
-│   ├── main.py              # FastAPI application and endpoints
-│   ├── schemas.py           # Pydantic models for input/output validation
-│   └── inference.py         # Helper functions for model loading and prediction
-├── data/
-│   ├── raw/                 # Original Kaggle dataset
-│   └── processed/           # Data with simulated features and targets
-├── models/
-│   ├── crop_classifier.pkl  # Serialized classification model
-│   ├── yield_regressor.pkl  # Serialized yield regression model
-│   ├── profit_regressor.pkl # Serialized profit regression model
-│   └── scaler.pkl           # Data scaler artifact
-├── notebooks/
-│   ├── 01_data_exploration.ipynb
-│   └── 02_model_tuning.ipynb
-├── src/
-│   ├── data/
-│   │   ├── simulate_features.py
-│   │   ├── simulate_targets.py
-│   └── preprocess.py
-│   └── models/
-│       ├── train_classifier.py
-│       └── train_yield_reg.py
-├── Dockerfile               # Instructions to build the Docker image
-└── requirements.txt         # Project Python dependencies
+├── app/                              # FastAPI application & HTML interface
+├── data/                             # Standardized data directory (raw, processed, metadata)
+├── docs/                             # Project documentation (dataset_summary.md, etc.)
+├── experiments/                      # Pipeline stages (Script-based MLOps experimentation)
+│   ├── 01_eda_and_data_contract_audit/  
+│   ├── 02_random_forest_crop_classifier/
+│   ├── 03_xgboost_crop_classifier/      
+│   ├── 04_lightgbm_crop_classifier/     
+│   ├── 05_catboost_crop_classifier/     
+│   └── 06_yield_prediction_regression/  
+├── models/                           # Serialized trained model artifacts (.pkl, .joblib)
+├── scripts/                          # CI/CD and Pipeline utility scripts
+├── src/                              # Core library code (inference, recommenders, utils)
+└── README.md                         # You are here!
 ```
 
-## API Input/Output Specifications
+## ⚙️ Getting Started
 
-### **Endpoint:** `POST /predict`
-
-**Input (JSON):**
-```json
-{
-  "area_size": 5.5,
-  "soil_type": "Loamy",
-  "ph": 6.5,
-  "nitrogen": 90.0,
-  "phosphorus": 42.0,
-  "potassium": 43.0,
-  "humidity": 82.0,
-  "temperature": 20.8,
-  "rainfall": 202.9
-}
+### 1. Installation
+Clone the repository and install dependencies:
+```bash
+git clone https://github.com/your-username/crop-recommendation-system.git
+cd crop-recommendation-system
+pip install -r requirements.txt
 ```
 
-**Output (JSON):**
-```json
-{
-  "top_3_crops": [
-    {"crop": "Rice", "probability": 0.85},
-    {"crop": "Jute", "probability": 0.10},
-    {"crop": "Cotton", "probability": 0.04}
-  ],
-  "predicted_yield": 2450.5,
-  "predicted_profit": 12500.00
-}
+### 2. Data Pipeline Execution
+Ensure data integrity by running the audit against `data_contract.json`:
+```bash
+python scripts/audit_and_process.py
+python scripts/validate_pipeline.py
 ```
 
-## How to Install and Run
+### 3. Model Training (Experiments)
+To train models, navigate into the `experiments/` directory and run the specific pipeline stage, for example:
+```bash
+python experiments/02_random_forest_crop_classifier/train.py
+```
 
-### 1. Local Setup
-1. Clone the repository and navigate to the project root.
-2. Create and activate a virtual environment:
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Start the API server:
-   ```bash
-   uvicorn api.main:app --reload --host 0.0.0.0 --port 8000
-   ```
-5. Access the interactive API docs at: `http://localhost:8000/docs`
+### 4. End-to-End Testing
+Run a full test of the hybrid recommendation system (including SHAP generation):
+```bash
+python scripts/test_end_to_end.py
+```
 
-### 2. Docker Setup
-1. Ensure Docker is installed and running on your machine.
-2. Build the Docker image:
-   ```bash
-   docker build -t crop-recommendation-api .
-   ```
-3. Run the container:
-   ```bash
-   docker run -d -p 8000:8000 --name crop_api crop-recommendation-api
-   ```
-4. Access the API at: `http://localhost:8000`
+### 5. Running the API
+Launch the FastAPI development server:
+```bash
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+*   **Web Interface:** `http://localhost:8000`
+*   **Interactive API Docs:** `http://localhost:8000/docs`
+
+## 🤝 Contributing
+Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
+
+1. Fork the Project
+2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the Branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## 📄 License
+Distributed under the MIT License. See `LICENSE` for more information.
