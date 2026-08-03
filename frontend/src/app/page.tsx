@@ -105,10 +105,10 @@ export default function Home() {
           ph: parseFloat(formData.ph),
           rainfall: parseFloat(formData.rainfall),
           area: parseFloat(formData.area),
-          season_names: formData.season_names,
-          soil_type: formData.soil_type,
-          state_names: formData.state_names,
-          wind_speed: parseFloat(formData.wind_speed),
+          season_names: formData.season_names || "Kharif",
+          soil_type: formData.soil_type || "Loamy",
+          state_names: formData.state_names || "Maharashtra",
+          wind_speed: formData.wind_speed ? parseFloat(formData.wind_speed) : 2.0,
         }),
       });
       
@@ -297,7 +297,7 @@ export default function Home() {
             <button 
               className="btn-primary" 
               onClick={handleSubmit} 
-              disabled={loading || !formData.N || !formData.P || !formData.K || !formData.temperature || !formData.humidity || !formData.ph || !formData.rainfall || !formData.area || !formData.season_names || !formData.soil_type || !formData.state_names || !formData.wind_speed}
+              disabled={loading || !formData.N || !formData.P || !formData.K || !formData.temperature || !formData.humidity || !formData.ph || !formData.rainfall || !formData.area}
             >
               <LeafIcon />
               {loading ? 'GENERATING...' : 'GENERATE RECOMMENDATION'}
