@@ -1,47 +1,24 @@
 # Hyperparameter Tuning Report
 
 ## Random Forest Classifier (Stage 1)
-- **Best Trial F1-Macro (Optuna):** 0.7433
-- **Best Params:** {'n_estimators': 212, 'max_depth': 12, 'min_samples_split': 3, 'min_samples_leaf': 1}
-- **Validation Accuracy:** 0.6887
-- **Validation Precision (Macro):** 0.7819
-- **Validation Recall (Macro):** 0.7622
-- **Validation F1-Macro:** 0.7661
-- **Validation F1-Micro:** 0.6887
+- **Best Trial F1-Macro:** 0.7417
+- **Best Params:** {'n_estimators': 144, 'max_depth': 15, 'min_samples_split': 2, 'min_samples_leaf': 1}
 
 ## XGBoost Classifier (Stage 1)
-- **Best Trial F1-Macro (Optuna):** 0.7457
-- **Best Params:** {'n_estimators': 153, 'max_depth': 9, 'learning_rate': 0.016432905526538977, 'subsample': 0.7336872316993559, 'colsample_bytree': 0.8383439562614138}
-- **Validation Accuracy:** 0.6908
-- **Validation Precision (Macro):** 0.7795
-- **Validation Recall (Macro):** 0.7550
-- **Validation F1-Macro:** 0.7610
-- **Validation F1-Micro:** 0.6908
+- **Best Trial F1-Macro:** 0.7445
+- **Best Params:** {'n_estimators': 216, 'max_depth': 8, 'learning_rate': 0.02551712909460844, 'subsample': 0.5053525411427442, 'colsample_bytree': 0.6449253873727046}
 
 ## LightGBM Classifier (Stage 1)
-- **Best Trial F1-Macro (Optuna):** 0.7492
-- **Best Params:** {'n_estimators': 134, 'max_depth': 13, 'learning_rate': 0.03363066300453669, 'num_leaves': 80, 'subsample': 0.6387979124538071, 'colsample_bytree': 0.595514540256524}
-- **Validation Accuracy:** 0.6844
-- **Validation Precision (Macro):** 0.7779
-- **Validation Recall (Macro):** 0.7501
-- **Validation F1-Macro:** 0.7529
-- **Validation F1-Micro:** 0.6844
+- **Best Trial F1-Macro:** 0.7505
+- **Best Params:** {'n_estimators': 180, 'max_depth': 9, 'learning_rate': 0.012761077114932197, 'num_leaves': 50, 'subsample': 0.8151050429619877, 'colsample_bytree': 0.7444911874746635}
 
 ## CatBoost Classifier (Stage 1)
-- **Best Trial F1-Macro (Optuna):** 0.7390
-- **Best Params:** {'iterations': 139, 'depth': 8, 'learning_rate': 0.05696382754367435, 'l2_leaf_reg': 0.0036670226428912648}
-- **Validation Accuracy:** 0.6546
-- **Validation Precision (Macro):** 0.7384
-- **Validation Recall (Macro):** 0.7147
-- **Validation F1-Macro:** 0.7124
-- **Validation F1-Micro:** 0.6546
+- **Best Trial F1-Macro:** 0.7419
+- **Best Params:** {'iterations': 261, 'depth': 4, 'learning_rate': 0.22111064162997354, 'l2_leaf_reg': 0.005610645094425277}
 
 ## XGBoost Regressor Yield Prediction (Stage 2)
-- **Best Trial MSE (Optuna):** 141335.1622
-- **Best Params:** {'n_estimators': 90, 'max_depth': 5, 'learning_rate': 0.039121646115748206, 'subsample': 0.6595327642189224}
-- **Test MAE:** 61.2921
-- **Test RMSE:** 384.9385
-- **Test R2 Score:** 0.7685
+- **Best Trial MSE:** 122095.7794
+- **Best Params:** {'n_estimators': 199, 'max_depth': 4, 'learning_rate': 0.03571227019966859, 'subsample': 0.8829520897587871}
 
 ## Evaluation & Best Practices Explanation
 ### 1. Robustness & Overfitting Prevention
