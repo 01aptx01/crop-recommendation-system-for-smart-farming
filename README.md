@@ -25,7 +25,7 @@ The **Crop Recommendation System for Smart Farming** is a state-of-the-art predi
     *   **Stage 1 (Classification):** Recommends the top 3 most suitable crops based on agronomic inputs (using Random Forest, LightGBM, CatBoost, XGBoost).
     *   **Stage 2 (Regression):** Predicts potential yield scaling based on massive historical datasets (246k+ rows).
 *   **Data Contracts & Auditing:** Automated pipeline validation using `data_contract.json` to ensure zero data drift before training.
-*   **Explainable AI (XAI):** Built-in SHAP integrations provide human-readable explanations for every ML prediction.
+*   **Explainable AI (XAI):** Built-in SHAP integrations provide human-readable explanations for every ML prediction (See [`docs/evaluation_and_explainability.md`](docs/evaluation_and_explainability.md)).
 *   **Production-Ready API:** High-performance RESTful API powered by FastAPI, featuring an interactive web interface.
 
 ## 🧠 System Architecture
@@ -91,7 +91,7 @@ graph TD
 .
 ├── app/                              # FastAPI application & HTML interface
 ├── data/                             # Standardized data directory (raw, processed, metadata)
-├── docs/                             # Project documentation (dataset_summary.md, etc.)
+├── docs/                             # Project documentation (evaluation_and_explainability.md, data_quality_and_performance_analysis.md, etc.)
 ├── experiments/                      # Pipeline stages (Script-based MLOps experimentation)
 │   ├── 01_eda_and_data_contract_audit/  
 │   ├── 02_random_forest_crop_classifier/
