@@ -48,7 +48,7 @@ def evaluate():
     
     # Fix for LightGBM access violation on Windows: use contiguous numpy array
     import numpy as np
-    X_test_arr = np.ascontiguousarray(X_test.to_numpy())
+    X_test_arr = np.ascontiguousarray(X_test.to_numpy(), dtype=np.float32)
     X_test_df = pd.DataFrame(X_test_arr, columns=features)
     
     y_pred_encoded = model_pipeline.predict(X_test_df)

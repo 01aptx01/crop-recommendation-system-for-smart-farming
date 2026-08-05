@@ -26,22 +26,13 @@ def audit_and_process():
     required_features = [f["name"] for f in contract["features"]]
     target = contract["target"]["name"]
     
-    # 1. Find the raw data file (prefer benchmark dataset)
-    benchmark_file = DATASET_DIR / "2200r_label_n_p_k_ph_temperature_rainfall_humidity.csv"
-    if benchmark_file.exists():
-        raw_file = benchmark_file
-    else:
-        raw_files = list(DATASET_DIR.glob("*.csv"))
-        if not raw_files:
-            print(f"Warning: No CSV files found in {DATASET_DIR}.")
-            return
-        raw_file = raw_files[0]
+    # 1. Load the merged dataset from processed dir
+    raw_file = PROCESSED_DIR / "12209r_merged_tiered_downsampled_with_humidity_59crops.csv"
+    if not raw_file.exists():
+        raise FileNotFoundError(f"Missing {raw_file}")
         
     print(f"Loading data from {raw_file}...")
     df = pd.read_csv(raw_file)
-    
-    # Rename lower-case n, p, k if present
-    df.rename(columns={'n': 'N', 'p': 'P', 'k': 'K'}, inplace=True)
     
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     audit_log_path = PROCESSED_DIR / "audit_log.txt"
@@ -81,7 +72,18 @@ def audit_and_process():
             audit_file.write(msg + "\n")
             audit_file.write("Dropped duplicate indices: " + str(dup_rows.index.tolist()) + "\n")
             
-        print(f"Remaining rows after cleaning: {len(df)}")
+        print(f"Remaining rows after cleaning duplicates: {len(df)}")
+        
+        # 4.5 Filter out crops with < 20 records so train_test_split stratify doesn't fail on second split
+        crop_counts = df[target].value_counts()
+        valid_crops = crop_counts[crop_counts >= 20].index
+        initial_clean_len = len(df)
+        df = df[df[target].isin(valid_crops)]
+        msg = f"Filtered out {initial_clean_len - len(df)} rows from rare crops (< 20 records)."
+        print(msg)
+        audit_file.write(msg + "\n")
+
+        print(f"Final valid rows for training: {len(df)}")
         audit_file.write(f"Final clean row count: {len(df)}\n")
         
         # Create feature fingerprint
