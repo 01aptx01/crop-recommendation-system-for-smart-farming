@@ -58,9 +58,9 @@ async def predict_crop(req: PredictionRequest):
         # Stage 1: Predict Crop (Classification)
         # Required columns for classifier: ['N', 'P', 'K', 'ph', 'temperature', 'rainfall', 'humidity']
         classifier_features = pd.DataFrame([{
-            'N': req.N,
-            'P': req.P,
-            'K': req.K,
+            'n': req.N,
+            'p': req.P,
+            'k': req.K,
             'ph': req.ph,
             'temperature': req.temperature,
             'rainfall': req.rainfall,
