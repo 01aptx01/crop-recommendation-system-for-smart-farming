@@ -11,7 +11,7 @@ from sklearn.metrics import classification_report
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 sys.path.append(str(ROOT_DIR))
 
-from src.modeling import evaluate_model, explain_with_shap
+from src.modeling import evaluate_model, explain_with_shap, plot_calibration_curve, analyze_top_confusions, explain_local_with_shap
 
 DATA_DIR = ROOT_DIR / "data" / "processed"
 MODEL_DIR = ROOT_DIR / "models"
@@ -65,6 +65,18 @@ def evaluate():
     y_pred_labels = le.inverse_transform(y_pred_encoded)
     print(classification_report(y_test, y_pred_labels))
 
+    print("\n--- Advanced Evaluation ---")
+    calib_path = MODEL_DIR / "catboost_calibration_curve.png"
+    plot_calibration_curve(y_test_encoded, y_proba, filepath=calib_path)
+    print(f"Saved Calibration Curve to {calib_path}")
+    
+    print("\nTop 5 Confused Crop Pairs:")
+    top_confusions = analyze_top_confusions(y_test_encoded, y_pred_encoded, le, top_k=5)
+    if not top_confusions:
+        print("No confusions found! Perfect predictions.")
+    for conf in top_confusions:
+        print(f"- True: {conf['true_label']}, Predicted: {conf['predicted_label']} (Count: {conf['count']})")
+
     # Save metrics
     with open(METRICS_FILE, 'w') as f:
         json.dump(metrics, f, indent=4)
@@ -85,6 +97,13 @@ def evaluate():
         shap_plot_path = MODEL_DIR / "catboost_shap_summary.png"
         plt.savefig(shap_plot_path)
         print(f"Saved SHAP summary plot to {shap_plot_path}")
+        
+        print("\n--- Local Explainability (SHAP Waterfall) ---")
+        X_instance = X_test_transformed[0:1] # first instance
+        local_shap_path = MODEL_DIR / "catboost_shap_local_waterfall.png"
+        explain_local_with_shap(classifier, X_instance, features, filepath=local_shap_path)
+        print(f"Saved Local SHAP Waterfall to {local_shap_path}")
+        
     except Exception as e:
         print(f"SHAP explanation failed: {e}")
 
