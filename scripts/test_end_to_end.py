@@ -17,7 +17,7 @@ except FileNotFoundError:
     print("Processed data not found. Please ensure audit_and_process.py ran successfully.")
     sys.exit(1)
 
-features = ['N', 'P', 'K', 'temperature', 'ph', 'rainfall']
+features = ['n', 'p', 'k', 'ph', 'temperature', 'rainfall', 'humidity']
 target = 'label'
 
 X_train = train_df[features]
@@ -78,8 +78,8 @@ print("\n5. Testing Hybrid Recommender...")
 recommender = HybridRecommender(pipeline, le)
 # Test a sample prediction (simulate high rainfall, low ph)
 sample_input = pd.DataFrame([{
-    'N': 90, 'P': 42, 'K': 43, 
-    'temperature': 20.8, 'ph': 6.5, 'rainfall': 202.9
+    'n': 90, 'p': 42, 'k': 43, 
+    'temperature': 20.8, 'ph': 6.5, 'rainfall': 202.9, 'humidity': 80.5
 }])
 result = recommender.predict(sample_input)
 print("Recommendation output:", result)
