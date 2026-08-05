@@ -1,0 +1,7 @@
+{
+    "f1_macro": 0.7754270785019044,
+    "top_3_accuracy": 0.8297872340425532,
+    "calibration_error": 0.07656838881208541,
+    "roc_auc_ovr": 0.9622105938217501,
+    "inference_time_ms_per_sample": 0.03418110786600316
+}

@@ -7,3 +7,4 @@ catboost==1.2.3
 shap==0.44.1
 xgboost==2.0.3
 lightgbm==4.3.0
+optuna
