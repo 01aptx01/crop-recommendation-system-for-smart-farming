@@ -15,7 +15,8 @@ from src.modeling import evaluate_model, explain_with_shap, plot_calibration_cur
 
 DATA_DIR = ROOT_DIR / "data" / "processed"
 MODEL_DIR = ROOT_DIR / "models"
-METRICS_FILE = MODEL_DIR / "lightgbm_metrics.json"
+REPORTS_DIR = ROOT_DIR / "reports"
+METRICS_FILE = REPORTS_DIR / "metrics" / "lightgbm_metrics.json"
 
 def evaluate():
     print("="*50)
@@ -67,7 +68,7 @@ def evaluate():
     print(classification_report(y_test, y_pred_labels))
 
     print("\n--- Advanced Evaluation ---")
-    calib_path = MODEL_DIR / "lgbm_calibration_curve.png"
+    calib_path = REPORTS_DIR / "figures" / "lgbm_calibration_curve.png"
     plot_calibration_curve(y_test_encoded, y_proba, filepath=calib_path)
     print(f"Saved Calibration Curve to {calib_path}")
     
@@ -95,13 +96,13 @@ def evaluate():
         matplotlib.use('Agg')
         explain_with_shap(classifier, None, X_test_transformed, features)
         import matplotlib.pyplot as plt
-        shap_plot_path = MODEL_DIR / "lgbm_shap_summary.png"
+        shap_plot_path = REPORTS_DIR / "figures" / "lgbm_shap_summary.png"
         plt.savefig(shap_plot_path)
         print(f"Saved SHAP summary plot to {shap_plot_path}")
         
         print("\n--- Local Explainability (SHAP Waterfall) ---")
         X_instance = X_test_transformed[0:1] # first instance
-        local_shap_path = MODEL_DIR / "lgbm_shap_local_waterfall.png"
+        local_shap_path = REPORTS_DIR / "figures" / "lgbm_shap_local_waterfall.png"
         explain_local_with_shap(classifier, X_instance, features, filepath=local_shap_path)
         print(f"Saved Local SHAP Waterfall to {local_shap_path}")
         

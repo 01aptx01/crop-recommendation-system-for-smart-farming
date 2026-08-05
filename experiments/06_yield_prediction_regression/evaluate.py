@@ -11,7 +11,9 @@ ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 sys.path.append(str(ROOT_DIR))
 
 MODEL_DIR = ROOT_DIR / "models"
-METRICS_FILE = MODEL_DIR / "yield_regressor_metrics.json"
+INTERIM_DATA_DIR = ROOT_DIR / "data" / "interim"
+REPORTS_DIR = ROOT_DIR / "reports"
+METRICS_FILE = REPORTS_DIR / "metrics" / "yield_regressor_metrics.json"
 
 def evaluate():
     print("="*50)
@@ -19,7 +21,7 @@ def evaluate():
     print("="*50)
 
     # 1. Load Test Data
-    test_data_path = MODEL_DIR / "yield_test_data.csv"
+    test_data_path = INTERIM_DATA_DIR / "yield_test_data.csv"
     if not test_data_path.exists():
         print(f"Test data not found at {test_data_path}. Please run train.py first.")
         return

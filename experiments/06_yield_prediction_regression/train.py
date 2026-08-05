@@ -17,6 +17,7 @@ sys.path.append(str(ROOT_DIR))
 RAW_DATA_PATH = ROOT_DIR / "data" / "raw" / "candidate_sources" / "246091r_crop_N_P_K_temperature_precipitation_humidity_soil_type_area_production.csv"
 MODEL_DIR = ROOT_DIR / "models"
 MODEL_DIR.mkdir(exist_ok=True)
+INTERIM_DATA_DIR = ROOT_DIR / "data" / "interim"
 
 def train_yield_regressor():
     print("="*50)
@@ -92,7 +93,7 @@ def train_yield_regressor():
     # Save test set for evaluate.py
     test_data = X_test.copy()
     test_data['yield'] = y_test
-    test_data.to_csv(MODEL_DIR / "yield_test_data.csv", index=False)
+    test_data.to_csv(INTERIM_DATA_DIR / "yield_test_data.csv", index=False)
 
 if __name__ == "__main__":
     train_yield_regressor()
