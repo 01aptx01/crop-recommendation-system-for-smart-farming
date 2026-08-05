@@ -123,9 +123,27 @@ python scripts/validate_pipeline.py
 ```
 
 ### 3. Model Training (Experiments)
-To train models, navigate into the `experiments/` directory and run the specific pipeline stage, for example:
+To train all models at once:
 ```bash
+python scripts/train_all.py
+```
+
+Or you can train a specific model by running its training script:
+```bash
+# Random Forest Crop Classifier
 python experiments/02_random_forest_crop_classifier/train.py
+
+# XGBoost Crop Classifier
+python experiments/03_xgboost_crop_classifier/train.py
+
+# LightGBM Crop Classifier
+python experiments/04_lightgbm_crop_classifier/train.py
+
+# CatBoost Crop Classifier
+python experiments/05_catboost_crop_classifier/train.py
+
+# Yield Prediction Regression
+python experiments/06_yield_prediction_regression/train.py
 ```
 
 ### 4. End-to-End Testing
