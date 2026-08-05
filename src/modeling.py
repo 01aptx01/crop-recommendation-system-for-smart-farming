@@ -61,8 +61,9 @@ def evaluate_model(y_true, y_pred, y_proba=None, inference_time_ms=None):
     - Top-3 Accuracy
     - Calibration Error (Expected Calibration Error)
     - Inference Time (if provided)
+    - ROC-AUC (OVR)
     """
-    from sklearn.metrics import f1_score, top_k_accuracy_score
+    from sklearn.metrics import f1_score, top_k_accuracy_score, roc_auc_score
     import numpy as np
     
     metrics = {}
@@ -76,6 +77,11 @@ def evaluate_model(y_true, y_pred, y_proba=None, inference_time_ms=None):
             metrics['top_3_accuracy'] = np.nan
             
         metrics['calibration_error'] = expected_calibration_error(y_true, y_proba)
+        
+        try:
+            metrics['roc_auc_ovr'] = roc_auc_score(y_true, y_proba, multi_class='ovr')
+        except ValueError:
+            metrics['roc_auc_ovr'] = np.nan
         
     if inference_time_ms is not None:
         metrics['inference_time_ms_per_sample'] = inference_time_ms / len(y_true)
@@ -130,3 +136,88 @@ def get_cv_strategy(n_splits=5):
     """
     from sklearn.model_selection import StratifiedKFold
     return StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=42)
+
+def plot_calibration_curve(y_true, y_proba, filepath):
+    """
+    Generate and save a reliability diagram (calibration curve).
+    Plots the mean predicted probability vs the fraction of true positives.
+    """
+    import numpy as np
+    import matplotlib.pyplot as plt
+    from sklearn.calibration import calibration_curve
+    
+    if len(y_proba.shape) == 2:
+        confidences = np.max(y_proba, axis=1)
+        predictions = np.argmax(y_proba, axis=1)
+    else:
+        confidences = y_proba
+        predictions = (y_proba >= 0.5).astype(int)
+        
+    accuracies = (predictions == y_true).astype(int)
+    
+    prob_true, prob_pred = calibration_curve(accuracies, confidences, n_bins=10, strategy='uniform')
+    
+    plt.figure(figsize=(8, 6))
+    plt.plot(prob_pred, prob_true, marker='o', linewidth=1, label='Model')
+    plt.plot([0, 1], [0, 1], linestyle='--', color='gray', label='Perfectly Calibrated')
+    plt.xlabel('Mean Predicted Probability (Confidence)')
+    plt.ylabel('Fraction of Positives (Accuracy)')
+    plt.title('Calibration Curve (Reliability Diagram)')
+    plt.legend()
+    plt.grid(True)
+    plt.tight_layout()
+    plt.savefig(filepath)
+    plt.close()
+
+def analyze_top_confusions(y_true, y_pred, label_encoder, top_k=5):
+    """
+    Calculate the confusion matrix and return the top confused pairs.
+    """
+    from sklearn.metrics import confusion_matrix
+    
+    cm = confusion_matrix(y_true, y_pred)
+    
+    confusions = []
+    num_classes = cm.shape[0]
+    
+    for i in range(num_classes):
+        for j in range(num_classes):
+            if i != j and cm[i, j] > 0:
+                confusions.append({
+                    'true_label': label_encoder.inverse_transform([i])[0],
+                    'predicted_label': label_encoder.inverse_transform([j])[0],
+                    'count': int(cm[i, j])
+                })
+                
+    confusions.sort(key=lambda x: x['count'], reverse=True)
+    return confusions[:top_k]
+
+def explain_local_with_shap(model, X_instance, feature_names, filepath):
+    """
+    Generate and save a SHAP Waterfall plot for a single instance.
+    """
+    import shap
+    import matplotlib.pyplot as plt
+    import numpy as np
+    
+    try:
+        explainer = shap.TreeExplainer(model)
+        shap_values = explainer(X_instance)
+        
+        pred_probs = model.predict_proba(X_instance)
+        top_class_idx = np.argmax(pred_probs[0])
+        
+        plt.figure()
+        # shap_values could be a list of explanations for some versions, or single Explanation
+        if len(shap_values.shape) == 3:
+            shap.plots.waterfall(shap_values[0, :, top_class_idx], show=False)
+        else:
+            shap.plots.waterfall(shap_values[0], show=False)
+            
+        plt.title(f"SHAP Local Explanation (Predicted Class Index: {top_class_idx})")
+        plt.tight_layout()
+        plt.savefig(filepath)
+        plt.close()
+        
+    except Exception as e:
+        print(f"Could not generate SHAP Waterfall plot: {e}")
