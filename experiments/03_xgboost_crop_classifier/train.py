@@ -26,7 +26,7 @@ def train_model():
     train_df = pd.read_csv(DATA_DIR / "train.csv")
     val_df = pd.read_csv(DATA_DIR / "val.csv")
 
-    features = ['N', 'P', 'K', 'ph', 'temperature', 'rainfall', 'humidity']
+    features = ['n', 'p', 'k', 'ph', 'temperature', 'rainfall', 'humidity']
     target = 'label'
 
     X_train = train_df[features]

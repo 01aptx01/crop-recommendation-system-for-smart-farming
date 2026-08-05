@@ -24,7 +24,7 @@ def evaluate():
 
     # 1. Load Test Data
     test_df = pd.read_csv(DATA_DIR / "test.csv")
-    features = ['N', 'P', 'K', 'ph', 'temperature', 'rainfall', 'humidity']
+    features = ['n', 'p', 'k', 'ph', 'temperature', 'rainfall', 'humidity']
     target = 'label'
 
     X_test = test_df[features]
