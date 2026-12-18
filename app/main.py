@@ -97,9 +97,7 @@ async def predict_crop(req: PredictionRequest):
                 predicted_yield_per_ha = regressor_model.predict(regressor_features)[0]
                 total_production = predicted_yield_per_ha * req.area
             except Exception as e:
-                print(f"Yield prediction failed for {crop}: {e}")
-                predicted_yield_per_ha = 0
-                total_production = 0
+                raise HTTPException(status_code=503, detail="Yield prediction is unavailable.") from e
 
             results.append({
                 "crop": str(crop).capitalize(),
@@ -112,8 +110,10 @@ async def predict_crop(req: PredictionRequest):
             "status": "success",
             "recommendations": results
         }
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Prediction failed.") from e
 
 if __name__ == "__main__":
     import uvicorn
