@@ -252,6 +252,8 @@ uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 
 - OpenAPI documentation: `http://127.0.0.1:8000/docs`
 - Prediction endpoint: `POST http://127.0.0.1:8000/api/predict`
+- Yield model failures return HTTP 503 rather than a zero-valued prediction.
+- Run the prediction error test with `python -m unittest discover -s tests -v`.
 
 ### 7. Start the Next.js dashboard
 
@@ -318,7 +320,7 @@ The values above illustrate the response schema; they are not a verified model o
 - The frontend labels N/P/K as `ppm`, while the data contract describes them as `kg/ha`. Resolve this unit mismatch before real-world use.
 - Yield evaluation uses a random holdout and may not measure generalization to unseen years, districts, or states.
 - The legacy `app/templates/index.html` page is not mounted by FastAPI and does not match the current request schema.
-- Automated tests, CI, data provenance documentation, and model-registry/versioning workflows are not yet included.
+- The repository has a focused API error-handling test. Broader automated tests, CI, data provenance documentation, and model-registry/versioning workflows are not yet included.
 - The development CORS policy allows all origins; restrict it before deployment.
 
 ## Reproducibility and responsible use
