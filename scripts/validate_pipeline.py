@@ -1,7 +1,7 @@
-import os
 import json
-import pandas as pd
 from pathlib import Path
+
+import pandas as pd
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 PROCESSED_DIR = ROOT_DIR / "data" / "processed"
