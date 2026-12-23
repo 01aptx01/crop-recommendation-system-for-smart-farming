@@ -192,7 +192,7 @@ async def predict_crop(req: PredictionRequest):
         top_probs = proba[top_k_indices]
 
         results = []
-        for crop, prob in zip(top_crops, top_probs):
+        for crop, prob in zip(top_crops, top_probs, strict=True):
             regressor_features = pd.DataFrame(
                 [
                     {

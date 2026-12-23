@@ -31,8 +31,8 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.append(str(ROOT_DIR))
 
-from scripts.validate_pipeline import validate_pipeline
-from src.modeling import evaluate_model, get_preprocessing_pipeline
+from scripts.validate_pipeline import validate_pipeline  # noqa: E402
+from src.modeling import evaluate_model, get_preprocessing_pipeline  # noqa: E402
 
 PROCESSED_DIR = ROOT_DIR / "data" / "processed"
 RAW_YIELD_PATH = (
@@ -153,7 +153,11 @@ def train_regressor() -> tuple[dict, dict]:
     preprocessor = ColumnTransformer(
         transformers=[
             ("num", StandardScaler(), REGRESSOR_NUM_FEATURES),
-            ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), REGRESSOR_CAT_FEATURES),
+            (
+                "cat",
+                OneHotEncoder(handle_unknown="ignore", sparse_output=False),
+                REGRESSOR_CAT_FEATURES,
+            ),
         ]
     )
     pipeline = Pipeline(
@@ -224,9 +228,18 @@ def main() -> None:
             "numpy": np.__version__,
         },
         "datasets": {
-            "train": {"path": "data/processed/train.csv", "sha256": sha256_file(PROCESSED_DIR / "train.csv")},
-            "val": {"path": "data/processed/val.csv", "sha256": sha256_file(PROCESSED_DIR / "val.csv")},
-            "test": {"path": "data/processed/test.csv", "sha256": sha256_file(PROCESSED_DIR / "test.csv")},
+            "train": {
+                "path": "data/processed/train.csv",
+                "sha256": sha256_file(PROCESSED_DIR / "train.csv"),
+            },
+            "val": {
+                "path": "data/processed/val.csv",
+                "sha256": sha256_file(PROCESSED_DIR / "val.csv"),
+            },
+            "test": {
+                "path": "data/processed/test.csv",
+                "sha256": sha256_file(PROCESSED_DIR / "test.csv"),
+            },
             "yield_raw": {
                 "path": str(RAW_YIELD_PATH.relative_to(ROOT_DIR)),
                 "sha256": sha256_file(RAW_YIELD_PATH),

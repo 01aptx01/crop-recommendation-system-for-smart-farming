@@ -141,20 +141,27 @@ No committed `yield_regressor_metrics.json` is available at this revision. Repro
 
 ```text
 .
-├── app/                         # FastAPI application and legacy HTML template
+├── .github/workflows/ci.yml     # GitHub Actions CI (backend, frontend, Docker)
+├── app/                         # FastAPI inference service
 ├── data/
-│   ├── raw/                     # Candidate and EcoCrop datasets
-│   ├── interim/                 # Yield regression test data
-│   ├── processed/               # Stage 1 modeling data and splits
+│   ├── raw/                     # Active candidate & EcoCrop source datasets
+│   ├── interim/                 # Yield regression test split
+│   ├── processed/               # Stage 1 modeling dataset & splits
 │   └── metadata/                # Data contract, crop-name map, DBML schema
-├── docs/                        # Data, evaluation, model-card, and EDA documentation
+├── docs/                        # Data, evaluation, model-card, and EDA docs
 ├── experiments/                 # Training, evaluation, and tuning scripts
 ├── frontend/                    # Next.js 16 / React 19 dashboard
-├── models/                      # Generated artifacts; ignored by Git
+├── models/                      # Generated artifacts & manifest.json (gitignored)
 ├── reports/                     # Committed metrics, figures, and tuning report
-├── scripts/                     # Data pipeline and orchestration utilities
+├── scripts/                     # Validation, training, and smoke scripts
 ├── src/                         # Shared modeling and recommendation utilities
-└── requirements.txt
+├── tests/                       # Automated pytest suite
+├── Dockerfile                   # Multi-stage API container
+├── docker-compose.yml           # Local API + dashboard orchestration
+├── Makefile                     # Standard dev/MLOps commands
+├── pyproject.toml               # Project metadata, pytest, and Ruff config
+├── requirements*.txt            # Split serving / dev / training dependencies
+└── LICENSE                      # MIT License
 ```
 
 ## Getting started
@@ -351,7 +358,6 @@ The values above illustrate the response schema; they are not a verified model o
 - Pydantic bounds check basic physical validity (e.g. pH 0–14, humidity 0–100, area > 0), but statistical out-of-distribution (OOD) detection is not yet implemented.
 - The frontend labels N/P/K as `ppm`, while the data contract describes them as `kg/ha`. Resolve this unit mismatch before real-world use.
 - Yield evaluation uses a random holdout and may not measure generalization to unseen years, districts, or states.
-- The legacy `app/templates/index.html` page is not mounted by FastAPI and does not match the current request schema.
 - CORS defaults to `http://localhost:3000,http://127.0.0.1:3000` and should be configured explicitly via `ALLOWED_ORIGINS` before deployment.
 
 ## Reproducibility and responsible use
@@ -379,4 +385,4 @@ Issues and pull requests are welcome. Keep changes focused, document assumptions
 
 ## License
 
-No `LICENSE` file is committed at this revision. Until the project owner adds one, do not assume permission to copy, modify, redistribute, or use the repository commercially.
+Licensed under the [MIT License](LICENSE). Note that included third-party datasets may carry their own licenses — verify dataset provenance and redistribution terms before publication or commercial use.
