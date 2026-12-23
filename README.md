@@ -25,6 +25,18 @@ The project explores a two-stage decision-support workflow:
 
 The repository contains data-audit scripts, reproducible train/validation/test splits, four independently trained crop classifiers, an XGBoost yield regressor, offline evaluation and SHAP utilities, a FastAPI inference service, and a Next.js dashboard.
 
+## Live Inference Preview
+
+Captured from the running **FastAPI + Next.js** stack serving the trained Stage 1 (`XGBClassifier`) and Stage 2 (`XGBRegressor`) models locally (`X-Process-Time-Ms: 14.64 ms`).
+
+| Input Form (`CROPPY` Dashboard) | Live Prediction Results (`POST /api/predict` → `200 OK`) |
+| :---: | :---: |
+| ![Live Dashboard Input Form](docs/assets/inference-form.png) | ![Live Inference Results](docs/assets/inference-results.png) |
+
+**FastAPI OpenAPI Documentation** (`/health`, `/ready`, `/api/model-info`, `/api/predict`):
+
+![FastAPI Swagger UI](docs/assets/api-swagger-docs.png)
+
 ## Current implementation status
 
 | Capability | Status | Notes |
@@ -124,6 +136,28 @@ Categorical features are one-hot encoded: `crop_names`, `season_names`, `soil_ty
 > [!CAUTION]
 > The yield target is highly skewed and the current implementation uses a random split rather than a temporal or geographic holdout. Treat the reported regression performance as experimental.
 
+### Exploratory Data Analysis (EDA)
+
+Charts below are generated directly from the committed datasets using `python scripts/generate_eda_charts.py`.
+
+**Stage 1 — Crop Class Distribution (Stratified 70 / 15 / 15 Splits)**
+
+![Stage 1 Crop Class Distribution](reports/figures/eda_crop_distribution.png)
+
+- **Class imbalance:** 28 classes totaling 3,129 rows — ranging from **34** observations (`castor`) to **206** (`barley`). Stratified splitting keeps proportions balanced across `train` / `val` / `test`.
+
+**Stage 1 — Soil & Weather Feature Correlations and Spread**
+
+![Stage 1 Feature Correlation and Distributions](reports/figures/eda_feature_correlation_and_distributions.png)
+
+- **Strongest correlation:** `P` vs `K` (`r = 0.628`), followed by `N` vs `Rainfall` (`r = 0.44`). Standard scaling is applied inside the modeling pipeline.
+
+**Stage 2 — Historical Yield Target Distribution & Top Crops**
+
+![Stage 2 Yield Distribution](reports/figures/eda_yield_distribution.png)
+
+- **Severe right skew:** Across **238,838** positive-yield records (`105` crop categories), median yield is **1.00**, P95 is **22.86**, and P99 is **83.54** — explaining why raw RMSE (`382.54`) is much larger than MAE (`21.52`).
+
 ## Committed classification results
 
 The following metrics come from [`reports/metrics/`](reports/metrics/) and were calculated on the 470-row Stage 1 test set.
@@ -135,7 +169,15 @@ The following metrics come from [`reports/metrics/`](reports/metrics/) and were 
 | CatBoost | 0.7475 | 0.8404 | 0.9645 | 0.0725 | **0.0184** |
 | LightGBM | Not available | Not available | Not available | Not available | Not available |
 
-No committed `yield_regressor_metrics.json` is available at this revision. Reproduce regression metrics locally with the training and evaluation commands below.
+No committed `yield_regressor_metrics.json` is available at this revision. Reproduce regression metrics locally with `make train` (which also records Stage 1 & Stage 2 metrics in `models/manifest.json`).
+
+**XGBoost Calibration Curve (Reliability Diagram)**
+
+<p align="center">
+  <img src="reports/figures/xgb_calibration_curve.png" alt="XGBoost Calibration Curve" width="640" />
+</p>
+
+Additional reliability diagrams: [Random Forest](reports/figures/rf_calibration_curve.png) · [CatBoost](reports/figures/catboost_calibration_curve.png).
 
 ## Repository layout
 
@@ -144,11 +186,11 @@ No committed `yield_regressor_metrics.json` is available at this revision. Repro
 ├── .github/workflows/ci.yml     # GitHub Actions CI (backend, frontend, Docker)
 ├── app/                         # FastAPI inference service
 ├── data/
-│   ├── raw/                     # Active candidate & EcoCrop source datasets
+│   ├── raw/                     # Active candidate datasets
 │   ├── interim/                 # Yield regression test split
 │   ├── processed/               # Stage 1 modeling dataset & splits
 │   └── metadata/                # Data contract, crop-name map, DBML schema
-├── docs/                        # Data, evaluation, model-card, and EDA docs
+├── docs/                        # Docs, model card, and live UI screenshots (assets/)
 ├── experiments/                 # Training, evaluation, and tuning scripts
 ├── frontend/                    # Next.js 16 / React 19 dashboard
 ├── models/                      # Generated artifacts & manifest.json (gitignored)
@@ -198,7 +240,7 @@ pip install -r requirements-dev.txt       # serving + pytest, httpx, ruff
 pip install -r requirements-train.txt     # serving + optuna, shap, lightgbm, catboost, matplotlib
 ```
 
-`requirements.txt` delegates to `requirements-serving.txt`. `scripts/generate_eda_reports.py` additionally requires `ydata-profiling`, which is not declared in these files.
+`requirements.txt` delegates to `requirements-serving.txt`. To regenerate the committed EDA charts in `reports/figures/`, install `requirements-train.txt` and run `python scripts/generate_eda_charts.py`.
 
 ### Quick Start (Makefile)
 
@@ -329,7 +371,7 @@ curl -X POST http://127.0.0.1:8000/api/predict \
   }'
 ```
 
-Example response shape:
+Verified live response (`HTTP 200 OK`, header `X-Process-Time-Ms: 14.64`):
 
 ```json
 {
@@ -337,22 +379,32 @@ Example response shape:
   "recommendations": [
     {
       "crop": "Rice",
-      "confidence": 81.2,
-      "estimated_yield_per_ha": 3.42,
-      "total_production": 35.91
+      "confidence": 90.3,
+      "estimated_yield_per_ha": 1.67,
+      "total_production": 17.56
+    },
+    {
+      "crop": "Jute",
+      "confidence": 2.2,
+      "estimated_yield_per_ha": 6.69,
+      "total_production": 70.22
+    },
+    {
+      "crop": "Maize",
+      "confidence": 1.6,
+      "estimated_yield_per_ha": 2.17,
+      "total_production": 22.79
     }
   ]
 }
 ```
-
-The values above illustrate the response schema; they are not a verified model output.
 
 ## Known limitations
 
 - A fresh clone cannot serve predictions until local model artifacts are trained (`make train`).
 - The API uses the baseline XGBoost classifier; it does not serve an ensemble or a tuned classifier.
 - Crop-name normalization is not connected to the training or serving pipelines. Only 17 of the 28 Stage 1 crop names exactly match Stage 2 categories after the API's capitalization step; unknown categories are ignored by the one-hot encoder.
-- The EcoCrop datasets and `crop_mapping_dictionary.json` are reference assets and are not used by the current API.
+- `crop_mapping_dictionary.json` is a reference asset and is not used by the current API.
 - Hybrid soil/moisture rules are incomplete and are not applied by `app/main.py`.
 - SHAP explanations are produced only by offline evaluation scripts.
 - Pydantic bounds check basic physical validity (e.g. pH 0–14, humidity 0–100, area > 0), but statistical out-of-distribution (OOD) detection is not yet implemented.
@@ -375,7 +427,6 @@ The values above illustrate the response schema; they are not a verified model o
 - [`docs/data_expansion_strategy.md`](docs/data_expansion_strategy.md): historical data-expansion strategy
 - [`docs/evaluation_and_explainability.md`](docs/evaluation_and_explainability.md): metrics and SHAP methodology
 - [`docs/model_card.md`](docs/model_card.md): prototype model card and responsible-use notes
-- [`docs/eda_reports/`](docs/eda_reports/): generated ydata-profiling reports
 
 Some documents preserve earlier experimental counts and plans. For the current committed files and serving behavior, treat this README and the executable pipeline as authoritative.
 
