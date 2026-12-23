@@ -4,8 +4,10 @@
 
 Two-stage machine-learning prototype for crop recommendation and yield estimation.
 
+[![CI](https://github.com/01aptx01/crop-recommendation-system-for-smart-farming/actions/workflows/ci.yml/badge.svg)](https://github.com/01aptx01/crop-recommendation-system-for-smart-farming/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.110.0-009688?logo=fastapi&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115.6-009688?logo=fastapi&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16.2.12-000000?logo=next.js&logoColor=white)
 ![Status](https://img.shields.io/badge/status-research%20prototype-orange)
 
@@ -27,15 +29,18 @@ The repository contains data-audit scripts, reproducible train/validation/test s
 
 | Capability | Status | Notes |
 |---|---|---|
-| Data-contract validation | Implemented | Validates required columns, missing values, and split leakage. |
-| Top-3 crop recommendation | Implemented | The API currently serves one baseline XGBoost classifier. |
+| Data-contract validation | Implemented | Validates required columns, missing values, and split leakage (`scripts/validate_pipeline.py`). |
+| Top-3 crop recommendation | Implemented | FastAPI serves the baseline XGBoost classifier with strict Pydantic input validation. |
+| Health, readiness & model metadata | Implemented | `GET /health`, `GET /ready` (503 until loaded), `GET /api/model-info`, and `X-Process-Time-Ms` latency header. |
+| Lineage manifest | Implemented | `scripts/train_serving_models.py` writes `models/manifest.json` with SHA-256 dataset/artifact hashes, metrics, and git commit. |
 | Random Forest, XGBoost, LightGBM, CatBoost experiments | Implemented | Models are trained and evaluated independently. |
-| Yield estimation | Implemented | Uses an XGBoost regressor trained on derived `production / area` yield. |
+| Yield estimation | Implemented | Uses an XGBoost regressor trained on derived `production / area` yield (returns HTTP 503 on failure). |
+| Containerization & CI | Implemented | Multi-stage `Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml`, and GitHub Actions CI (`ruff`, `pytest`, Next.js build, Docker builds). |
 | Hyperparameter search | Implemented | Optuna, 20 trials per model; tuned yield parameters are reported but no tuned yield artifact is saved. |
 | Model ensemble | Not implemented | There is no voting or probability-averaging layer in the serving path. |
 | Rule-based compatibility filtering | Prototype only | [`src/recommender.py`](src/recommender.py) contains partial rules for rice and maize and is not used by the API. |
 | SHAP explanations | Offline only | Evaluation scripts generate global and local explanations; the API does not return them. |
-| Pretrained model artifacts | Not included | The `models/` directory is ignored by Git; train locally before starting the API. |
+| Pretrained model artifacts | Not included | The `models/` directory is ignored by Git; run `make train` before starting the API. |
 
 ## Architecture
 
@@ -177,14 +182,41 @@ Activate it in Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 ```
 
-Install the backend and modeling dependencies:
+Install dependencies based on what you need:
 
 ```bash
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+pip install -r requirements-serving.txt   # lightweight API & XGBoost serving
+pip install -r requirements-dev.txt       # serving + pytest, httpx, ruff
+pip install -r requirements-train.txt     # serving + optuna, shap, lightgbm, catboost, matplotlib
 ```
 
-`scripts/generate_eda_reports.py` additionally requires `ydata-profiling`, which is not currently declared in `requirements.txt`.
+`requirements.txt` delegates to `requirements-serving.txt`. `scripts/generate_eda_reports.py` additionally requires `ydata-profiling`, which is not declared in these files.
+
+### Quick Start (Makefile)
+
+```bash
+make install    # install serving + dev dependencies
+make validate   # check data contract & zero split leakage
+make train      # train serving models & write models/manifest.json
+make test       # run pytest suite
+make lint       # run ruff checks
+make serve      # start FastAPI on http://0.0.0.0:8000
+```
+
+### Quick Start (Docker Compose)
+
+Train local model artifacts first (`make train`), then launch the containerized API and Next.js dashboard:
+
+```bash
+docker compose up --build -d
+```
+
+- API health: `http://127.0.0.1:8000/health`
+- API readiness: `http://127.0.0.1:8000/ready`
+- Model metadata & lineage: `http://127.0.0.1:8000/api/model-info`
+- OpenAPI docs: `http://127.0.0.1:8000/docs`
+- Dashboard: `http://localhost:3000`
 
 ### 2. Validate or rebuild the Stage 1 splits
 
@@ -253,7 +285,7 @@ uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 - OpenAPI documentation: `http://127.0.0.1:8000/docs`
 - Prediction endpoint: `POST http://127.0.0.1:8000/api/predict`
 - Yield model failures return HTTP 503 rather than a zero-valued prediction.
-- Run the prediction error test with `python -m unittest discover -s tests -v`.
+- Run the automated test suite with `pytest -v` (covers data contract, API endpoints, validation bounds, error handling, and modeling helpers).
 
 ### 7. Start the Next.js dashboard
 
@@ -310,18 +342,17 @@ The values above illustrate the response schema; they are not a verified model o
 
 ## Known limitations
 
-- A fresh clone cannot serve predictions until local model artifacts are trained.
+- A fresh clone cannot serve predictions until local model artifacts are trained (`make train`).
 - The API uses the baseline XGBoost classifier; it does not serve an ensemble or a tuned classifier.
 - Crop-name normalization is not connected to the training or serving pipelines. Only 17 of the 28 Stage 1 crop names exactly match Stage 2 categories after the API's capitalization step; unknown categories are ignored by the one-hot encoder.
 - The EcoCrop datasets and `crop_mapping_dictionary.json` are reference assets and are not used by the current API.
 - Hybrid soil/moisture rules are incomplete and are not applied by `app/main.py`.
 - SHAP explanations are produced only by offline evaluation scripts.
-- The API accepts arbitrary numeric values and does not yet enforce agronomic ranges or out-of-distribution checks.
+- Pydantic bounds check basic physical validity (e.g. pH 0–14, humidity 0–100, area > 0), but statistical out-of-distribution (OOD) detection is not yet implemented.
 - The frontend labels N/P/K as `ppm`, while the data contract describes them as `kg/ha`. Resolve this unit mismatch before real-world use.
 - Yield evaluation uses a random holdout and may not measure generalization to unseen years, districts, or states.
 - The legacy `app/templates/index.html` page is not mounted by FastAPI and does not match the current request schema.
-- The repository has a focused API error-handling test. Broader automated tests, CI, data provenance documentation, and model-registry/versioning workflows are not yet included.
-- The development CORS policy allows all origins; restrict it before deployment.
+- CORS defaults to `http://localhost:3000,http://127.0.0.1:3000` and should be configured explicitly via `ALLOWED_ORIGINS` before deployment.
 
 ## Reproducibility and responsible use
 

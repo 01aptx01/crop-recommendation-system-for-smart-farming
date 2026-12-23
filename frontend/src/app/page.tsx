@@ -62,6 +62,13 @@ const ThermometerIcon = () => (
   </svg>
 );
 
+interface CropRecommendation {
+  crop: string;
+  confidence: number;
+  estimated_yield_per_ha: number;
+  total_production: number;
+}
+
 export default function Home() {
   const [formData, setFormData] = useState({
     N: '',
@@ -79,7 +86,7 @@ export default function Home() {
   });
   
   const [loading, setLoading] = useState(false);
-  const [results, setResults] = useState<any>(null);
+  const [results, setResults] = useState<CropRecommendation[] | null>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
@@ -318,7 +325,7 @@ export default function Home() {
             </div>
             
             <div className="result-list">
-              {results.map((result: any, index: number) => (
+              {results.map((result, index) => (
                 <div className="result-item" key={index}>
                   <div className="result-crop">
                     <span className="result-crop-icon">🌾</span>

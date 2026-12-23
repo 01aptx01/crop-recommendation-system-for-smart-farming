@@ -28,10 +28,12 @@ class PredictionErrorTest(unittest.TestCase):
     def test_regression_failure_returns_error_instead_of_zero_yield(self):
         request = main.PredictionRequest(N=90, P=42, K=43, temperature=20,
                                          humidity=80, ph=6.5, rainfall=200, area=1)
-        with patch.multiple(main, models_loaded=True, classifier_model=Classifier(),
-                            label_encoder=Encoder(), regressor_model=FailedRegressor(), create=True):
-            with self.assertRaises(HTTPException) as raised:
-                asyncio.run(main.predict_crop(request))
+        with (
+            patch.multiple(main, models_loaded=True, classifier_model=Classifier(),
+                           label_encoder=Encoder(), regressor_model=FailedRegressor(), create=True),
+            self.assertRaises(HTTPException) as raised,
+        ):
+            asyncio.run(main.predict_crop(request))
         self.assertEqual(raised.exception.status_code, 503)
         self.assertNotIn("model error", raised.exception.detail)
 
